@@ -1,0 +1,102 @@
+generator client {
+	provider = "prisma-client"
+	output   = "./generated/prisma"
+}
+
+datasource db {
+	provider = "postgresql"
+}
+
+model Bundesland {
+	id        String   @id @default(cuid())
+	name      String   @unique
+	slug      String   @unique
+	latitude  Float
+	longitude Float
+	dorms     Dorm[]
+	createdAt DateTime @default(now())
+
+	@@map("bundeslaender")
+}
+
+model City {
+	id        String   @id @default(cuid())
+	name      String
+	slug      String   @unique
+	latitude  Float
+	longitude Float
+	dorms     Dorm[]
+	createdAt DateTime @default(now())
+
+	@@map("cities")
+}
+
+model Dorm {
+	id               String     @id @default(cuid())
+	name             String
+	slug             String     @unique
+	address          String
+	zipCode          String
+	latitude         Float
+	longitude        Float
+	operator         String
+	website          String?
+	totalPlaces      Int?
+	roomTypes        String[]
+	rentMin          Float?
+	rentMax          Float?
+	amenities        String[]
+	imageUrl         String?
+	bundeslandId     String
+	bundesland       Bundesland @relation(fields: [bundeslandId], references: [id])
+	cityId           String
+	city             City       @relation(fields: [cityId], references: [id])
+	reviews          Review[]
+	avgOverall       Float      @default(0)
+	avgLocation      Float      @default(0)
+	avgRoomQuality   Float      @default(0)
+	avgPriceValue    Float      @default(0)
+	avgInternet      Float      @default(0)
+	avgFacilities    Float      @default(0)
+	avgManagement    Float      @default(0)
+	avgNoise         Float      @default(0)
+	avgCommunity     Float      @default(0)
+	reviewCount      Int        @default(0)
+	createdAt        DateTime   @default(now())
+	updatedAt        DateTime   @updatedAt
+
+	@@index([bundeslandId])
+	@@index([cityId])
+	@@index([avgOverall(sort: Desc)])
+	@@map("dorms")
+}
+
+model Review {
+	id            String   @id @default(cuid())
+	dormId        String
+	dorm          Dorm     @relation(fields: [dormId], references: [id], onDelete: Cascade)
+	authorName    String   @default("Anonym")
+	roomType      String?
+	moveInYear    Int?
+	duration      String?
+	ratingOverall Int
+	ratingLocation    Int
+	ratingRoomQuality Int
+	ratingPriceValue  Int
+	ratingInternet    Int
+	ratingFacilities  Int
+	ratingManagement  Int
+	ratingNoise       Int
+	ratingCommunity   Int
+	pros          String?
+	cons          String?
+	tips          String?
+	comment       String
+	helpful       Int      @default(0)
+	createdAt     DateTime @default(now())
+	updatedAt     DateTime @updatedAt
+
+	@@index([dormId])
+	@@index([createdAt(sort: Desc)])
+	@@map("reviews")
+}
